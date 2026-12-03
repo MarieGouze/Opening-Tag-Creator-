@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>开场白标签生成器 · 奶黄晴空工坊版</title>
+<style>
+  * { box-sizing: border-box; }
+
+  /* 纯净无渐变底色，铺满整屏不露边 */
+  html {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    min-height: 100dvh;
+    background-color: #f2f9ff;
+    transition: background-color 0.25s ease;
+  }
+  html.dark-page {
+    background-color: #09090b;
+  }
+
+  body {
+    margin: 0;
+    padding: 14px 12px 36px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= 日间默认：纯净奶黄 × 清透低饱和 #66ccff（无渐变） ================= */
+  .page-shell {
+    --banner-bg: rgba(102, 204, 255, 0.72);
+    --banner-border: rgba(102, 204, 255, 0.45);
+    --banner-text: #ffffff;
+    --banner-pill-bg: rgba(255, 255, 255, 0.26);
+    --banner-pill-border: rgba(255, 255, 255, 0.55);
+
+    --card-main-bg: #ffffff;
+    --card-main-border: rgba(102, 204, 255, 0.55);
+    --card-main-shadow: 0 8px 26px rgba(102, 184, 224, 0.12);
+
+    --cream-bg: #fff9e8;
+    --cream-bg-hover: #fff4d6;
+    --cream-border: #f3e2b8;
+    --cream-soft: #fffcf3;
+
+    --sky-btn-bg: rgba(102, 204, 255, 0.78);
+    --sky-btn-hover: rgba(102, 204, 255, 0.92);
+    --sky-btn-text: #ffffff;
+    --sky-btn-shadow: 0 4px 12px rgba(102, 204, 255, 0.28);
+
+    --sky-pill-bg: rgba(102, 204, 255, 0.16);
+    --sky-pill-text: #4589ad;
+    --sky-focus: rgba(102, 204, 255, 0.65);
+
+    --input-bg: #ffffff;
+    --input-border: #f2e2bc;
+
+    --code-bg: #fffcf3;
+    --code-border: #f3e4c0;
+    --code-text: #567d94;
+
+    --text-main: #524b42;
+    --text-title: #4883a3;
+    --text-sub: #8a8275;
+    --text-muted: #9e978b;
+
+    --del-bg: #fff0f2;
+    --del-text: #d98290;
+    --del-hover-bg: #ffe0e6;
+
+    --divider: rgba(102, 204, 255, 0.26);
+    --stripe: rgba(102, 204, 255, 0.65);
+
+    --font-main: "LXGW Marker Gothic", "PingFang SC", -apple-system, sans-serif;
+    --font-size-body: 13.5px;
+
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    font-family: var(--font-main);
+    color: var(--text-main);
+  }
+
+  .page-shell.font-song {
+    --font-main: "KingHwa_OldSong", "Songti SC", "STSong", serif;
+    --font-size-body: 14.5px;
+  }
+
+  /* ================= 夜间模式：纯正炭黑 × 苹果明黄 ================= */
+  .page-shell.dark-mode {
+    --banner-bg: #16161a;
+    --banner-border: rgba(255, 214, 10, 0.26);
+    --banner-text: #ffd60a;
+    --banner-pill-bg: rgba(255, 214, 10, 0.12);
+    --banner-pill-border: rgba(255, 214, 10, 0.28);
+
+    --card-main-bg: #121215;
+    --card-main-border: rgba(255, 214, 10, 0.24);
+    --card-main-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+
+    --cream-bg: #1c1c20;
+    --cream-bg-hover: #232328;
+    --cream-border: rgba(255, 214, 10, 0.14);
+    --cream-soft: #18181c;
+
+    --sky-btn-bg: #ffd60a;
+    --sky-btn-hover: #ffe047;
+    --sky-btn-text: #121215;
+    --sky-btn-shadow: 0 4px 12px rgba(255, 214, 10, 0.22);
+
+    --sky-pill-bg: rgba(255, 214, 10, 0.14);
+    --sky-pill-text: #ffd60a;
+    --sky-focus: rgba(255, 214, 10, 0.55);
+
+    --input-bg: #18181c;
+    --input-border: rgba(255, 214, 10, 0.18);
+
+    --code-bg: #17171b;
+    --code-border: rgba(255, 255, 255, 0.06);
+    --code-text: #f0d76c;
+
+    --text-main: #f5d858;
+    --text-title: #ffd60a;
+    --text-sub: #c7b058;
+    --text-muted: #998847;
+
+    --del-bg: rgba(255, 115, 115, 0.12);
+    --del-text: #ff8585;
+    --del-hover-bg: rgba(255, 115, 115, 0.22);
+
+    --divider: rgba(255, 214, 10, 0.16);
+    --stripe: rgba(255, 214, 10, 0.72);
+  }
+
+  /* ================= 顶部独立晴空胶囊栏 ================= */
+  .top-banner {
+    background: var(--banner-bg);
+    border: 1.5px solid var(--banner-border);
+    border-radius: 24px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 6px 18px rgba(102, 204, 255, 0.18);
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .page-shell.dark-mode .top-banner {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .banner-emoji {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .banner-title {
+    font-size: 16.5px;
+    color: var(--banner-text);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(70, 145, 185, 0.15);
+  }
+  .banner-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .banner-pill {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--banner-text);
+    background: var(--banner-pill-bg);
+    border: 1px solid var(--banner-pill-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .banner-icon-btn {
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    border: 1px solid var(--banner-pill-border);
+    background: var(--banner-pill-bg);
+    color: var(--banner-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    padding: 0;
+    transition: transform 0.14s ease, background 0.2s ease;
+  }
+  .banner-icon-btn:active { transform: scale(0.92); }
+
+  /* ================= 主体白底虚线框大卡片 ================= */
+  .main-card {
+    background: var(--card-main-bg);
+    border: 2px dashed var(--card-main-border);
+    border-radius: 26px;
+    padding: 16px 15px 14px;
+    box-shadow: var(--card-main-shadow);
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* 录入模式切换双胶囊 */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mode-tab {
+    flex: 1;
+    cursor: pointer;
+    border: 1.5px solid var(--cream-border);
+    background: var(--cream-bg);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    text-align: center;
+    transition: all 0.18s ease;
+  }
+  .mode-tab.active {
+    background: var(--sky-btn-bg);
+    border-color: transparent;
+    color: var(--sky-btn-text);
+    box-shadow: var(--sky-btn-shadow);
+  }
+
+  /* ================= 单条输入表单 ================= */
+  .single-form {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    margin: 0;
+  }
+  .quick-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 999px;
+    padding: 10px 15px;
+    font-size: var(--font-size-body);
+    color: var(--text-main);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .quick-input:focus {
+    border-color: var(--sky-focus);
+    box-shadow: 0 0 0 3px var(--sky-pill-bg);
+  }
+  .quick-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+  .add-btn {
+    flex-shrink: 0;
+    cursor: pointer;
+    border: none;
+    background: var(--sky-btn-bg);
+    color: var(--sky-btn-text);
+    border-radius: 999px;
+    padding: 0 18px;
+    font-size: 13px;
+    font-family: inherit;
+    box-shadow: var(--sky-btn-shadow);
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .add-btn:hover { background: var(--sky-btn-hover); }
+  .add-btn:active { transform: scale(0.95); }
+
+  /* 多行批量文本框 */
+  .batch-textarea {
+    width: 100%;
+    min-height: 140px;
+    resize: vertical;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 18px;
+    padding: 11px 14px;
+    font-size: var(--font-size-body);
+    line-height: 1.7;
+    color: var(--text-main);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .batch-textarea:focus {
+    border-color: var(--sky-focus);
+    box-shadow: 0 0 0 3px var(--sky-pill-bg);
+  }
+  .batch-textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+
+  /* 选项行 */
+  .sub-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 0 4px;
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+  .opt-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .opt-check input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 5px;
+    border: 1.5px solid var(--sky-focus);
+    background: var(--input-bg);
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s ease;
+  }
+  .opt-check input:checked {
+    background: var(--sky-btn-bg);
+    border-color: transparent;
+  }
+  .opt-check input:checked::after {
+    content: "";
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 4px;
+    height: 7.5px;
+    border: solid var(--sky-btn-text);
+    border-width: 0 1.8px 1.8px 0;
+    transform: rotate(42deg);
+  }
+  .start-num-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .start-num-input {
+    width: 44px;
+    padding: 2px 5px;
+    text-align: center;
+    border-radius: 999px;
+    border: 1.5px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-title);
+    font-size: 11.5px;
+    font-family: -apple-system, sans-serif;
+    outline: none;
+  }
+  .start-num-input:focus { border-color: var(--sky-focus); }
+
+  /* 虚线分隔 */
+  .soft-divider {
+    border: none;
+    border-top: 1.5px dashed var(--divider);
+    margin: 14px 0 12px;
+  }
+
+  /* 小节标题 */
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 9px;
+    padding: 0 2px;
+  }
+
+  /* ================= 已录入条目清单 ================= */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .item-empty {
+    text-align: center;
+    padding: 18px 12px;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--text-muted);
+    background: var(--cream-soft);
+    border: 1.5px dashed var(--cream-border);
+    border-radius: 16px;
+  }
+  .inline-tag {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--sky-pill-text);
+    background: var(--sky-pill-bg);
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin: 0 2px;
+  }
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cream-bg);
+    border: 1.5px solid var(--cream-border);
+    border-radius: 17px;
+    padding: 8px 10px;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .item-row:focus-within {
+    border-color: var(--sky-focus);
+  }
+  .item-num {
+    flex-shrink: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--sky-pill-text);
+    background: var(--sky-pill-bg);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-edit {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: var(--font-size-body);
+    font-family: inherit;
+    outline: none;
+    padding: 2px 4px;
+    border-radius: 8px;
+  }
+  .item-edit:focus {
+    background: var(--input-bg);
+  }
+  .item-ops {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .mini-btn {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .mini-btn:hover {
+    background: var(--sky-pill-bg);
+    color: var(--sky-pill-text);
+  }
+  .mini-btn.del {
+    background: var(--del-bg);
+    color: var(--del-text);
+    border-radius: 9px;
+  }
+  .mini-btn.del:hover {
+    background: var(--del-hover-bg);
+  }
+
+  /* ================= 输出区 ================= */
+  .output-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .output-tabs {
+    display: inline-flex;
+    background: var(--cream-bg);
+    border: 1.5px solid var(--cream-border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .out-tab {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    font-family: inherit;
+    padding: 4px 11px;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+  }
+  .out-tab.active {
+    background: var(--card-main-bg);
+    color: var(--text-title);
+    box-shadow: 0 2px 6px rgba(102, 180, 220, 0.14);
+  }
+  .output-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .clear-btn {
+    cursor: pointer;
+    border: 1.5px solid var(--cream-border);
+    background: var(--cream-bg);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .clear-btn:hover {
+    background: var(--del-bg);
+    border-color: var(--del-hover-bg);
+    color: var(--del-text);
+  }
+  .copy-btn {
+    cursor: pointer;
+    border: none;
+    background: var(--sky-btn-bg);
+    color: var(--sky-btn-text);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 12.5px;
+    font-family: inherit;
+    box-shadow: var(--sky-btn-shadow);
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .copy-btn:hover { background: var(--sky-btn-hover); }
+  .copy-btn:active { transform: scale(0.95); }
+
+  .code-box {
+    width: 100%;
+    min-height: 110px;
+    max-height: 230px;
+    overflow-y: auto;
+    background: var(--code-bg);
+    border: 1.5px solid var(--code-border);
+    border-radius: 18px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--code-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+  .code-placeholder {
+    font-family: var(--font-main);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* 便签预览列表 */
+  .preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .pv-card {
+    width: 100%;
+    background: var(--cream-bg);
+    border: 1.5px solid var(--cream-border);
+    border-radius: 17px;
+    padding: 11px 14px 12px;
+  }
+  .pv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .pv-tag {
+    font-family: -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--sky-pill-text);
+    background: var(--sky-pill-bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .pv-arrow {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .pv-stripe {
+    width: 22px;
+    height: 2.5px;
+    background: var(--stripe);
+    border-radius: 2px;
+    margin-bottom: 7px;
+  }
+  .pv-text {
+    font-size: var(--font-size-body);
+    line-height: 1.65;
+    color: var(--text-main);
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .pv-title {
+    font-size: calc(var(--font-size-body) + 0.5px);
+    color: var(--text-title);
+    line-height: 1.55;
+  }
+  .pv-sub {
+    font-size: calc(var(--font-size-body) - 1px);
+    color: var(--text-sub);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  /* 底部信息行 */
+  .card-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--divider);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .font-toggle {
+    cursor: pointer;
+    padding: 3px 8px;
+    margin-left: -8px;
+    border-radius: 999px;
+    color: var(--text-sub);
+    opacity: 0.78;
+    transition: opacity 0.2s ease, background 0.2s ease;
+  }
+  .font-toggle:hover {
+    opacity: 1;
+    background: var(--sky-pill-bg);
+    color: var(--sky-pill-text);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Toast */
+  .gen-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(12px);
+    background: #ffffff;
+    color: #4589ad;
+    border: 1.5px solid rgba(102, 204, 255, 0.55);
+    box-shadow: 0 8px 22px rgba(102, 184, 224, 0.22);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  html.dark-page .gen-toast {
+    background: #1c1c20;
+    color: #ffd60a;
+    border-color: rgba(255, 214, 10, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .gen-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-shell" id="appShell">
+  <!-- 顶部晴空胶囊栏 -->
+  <div class="top-banner">
+    <div class="banner-left">
+      <span class="banner-emoji">✨</span>
+      <span class="banner-title">开场白标签生成器</span>
+    </div>
+    <div class="banner-right">
+      <span class="banner-pill" id="countBadge">0 条</span>
+      <button type="button" class="banner-icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换昼夜">🌙</button>
+    </div>
+  </div>
+
+  <!-- 主体白底虚线框大卡片 -->
+  <div class="main-card">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tabSingle" onclick="switchInputMode('single')">回车速录</button>
+      <button type="button" class="mode-tab" id="tabBatch" onclick="switchInputMode('batch')">多行批量粘贴</button>
+    </div>
+
+    <!-- 模式一：单条速录 -->
+    <div id="panelSingle">
+      <form class="single-form" id="singleForm" action="javascript:void(0);" novalidate>
+        <input
+          type="text"
+          class="quick-input"
+          id="singleInput"
+          enterkeyhint="send"
+          placeholder="输入开场白，点回车或发送键添加…"
+          autocomplete="off"
+        >
+        <button type="submit" class="add-btn">添加</button>
+      </form>
+
+      <div class="sub-options">
+        <label class="opt-check">
+          <input type="checkbox" id="cleanPrefixChk" checked onchange="onOptionChange()">
+          <span>自动去掉“开场白一：”前缀</span>
+        </label>
+        <div class="start-num-box">
+          <span>起始序号</span>
+          <input type="number" class="start-num-input" id="startNumInput" value="1" min="1" onchange="renderAll()">
+        </div>
+      </div>
+
+      <hr class="soft-divider">
+
+      <div class="section-label">
+        <span>📝 已录入列表</span>
+        <span>点击文字可直接修改</span>
+      </div>
+      <div class="item-list" id="itemList"></div>
+    </div>
+
+    <!-- 模式二：多行批量 -->
+    <div class="hidden" id="panelBatch">
+      <textarea class="batch-textarea" id="batchInput" placeholder="每按一次回车换行，就会自动变成一条开场白标签&#10;支持用 标题 | 简介 写双层内容&#10;例如：&#10;议亲啦，不想嫁人！&#10;圣诞节当然要在大哥的怀里度过啦"></textarea>
+      <div class="sub-options">
+        <span>每换行一次 = 自动新增一条标签</span>
+        <span>与速录列表实时同步</span>
+      </div>
+    </div>
+
+    <hr class="soft-divider">
+
+    <!-- 输出区 -->
+    <div class="output-head">
+      <div class="output-tabs">
+        <button type="button" class="out-tab active" id="outTabCode" onclick="switchOutputTab('code')">标签代码</button>
+        <button type="button" class="out-tab" id="outTabPreview" onclick="switchOutputTab('preview')">便签预览</button>
+      </div>
+      <div class="output-actions">
+        <button type="button" class="clear-btn" onclick="clearAll()">清空</button>
+        <button type="button" class="copy-btn" onclick="copyTags()">一键复制</button>
+      </div>
+    </div>
+
+    <div class="code-box" id="codeOutput"></div>
+    <div class="preview-list hidden" id="previewOutput"></div>
+
+    <!-- 底栏 -->
+    <div class="card-footer">
+      <span class="font-toggle" id="fontBtn" onclick="toggleFont()" title="切换字体">Aa 漫黑</span>
+      <span>复制后粘进酒馆开场白即可渲染</span>
+    </div>
+  </div>
+</div>
+
+<div class="gen-toast" id="toast"></div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'kcb_greeting_generator_v3';
+  var FONT_URLS = {
+    marker: 'https://fontsapi.zeoseven.com/134/main/result.css',
+    song: 'https://chinese-fonts-cdn.deno.dev/packages/jhlst/dist/%E4%BA%AC%E8%8F%AF%E8%80%81%E5%AE%8B%E4%BD%93v2_002/result.css'
+  };
+  var loadedFonts = {};
+
+  function loadFontAsync(key) {
+    if (loadedFonts[key] || !FONT_URLS[key]) return;
+    loadedFonts[key] = true;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = FONT_URLS[key];
+    document.head.appendChild(link);
+  }
+
+  var items = [];
+  var isDark = false;
+  var isSong = false;
+  var isComposing = false;
+  var toastTimer = null;
+
+  var appShell = document.getElementById('appShell');
+  var singleForm = document.getElementById('singleForm');
+  var singleInput = document.getElementById('singleInput');
+  var batchInput = document.getElementById('batchInput');
+  var itemList = document.getElementById('itemList');
+  var codeOutput = document.getElementById('codeOutput');
+  var previewOutput = document.getElementById('previewOutput');
+  var countBadge = document.getElementById('countBadge');
+  var cleanPrefixChk = document.getElementById('cleanPrefixChk');
+  var startNumInput = document.getElementById('startNumInput');
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 1800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function cleanLine(text) {
+    var s = String(text || '').trim();
+    if (!s) return '';
+    var kcbMatch = s.match(/^<kcb\d+>([\s\S]*?)<\/kcb\d*>$/i);
+    if (kcbMatch) {
+      s = kcbMatch[1].trim();
+    }
+    if (cleanPrefixChk.checked) {
+      s = s.replace(/^开场白[一二三四五六七八九十百千零〇\d]+\s*[：:]\s*/, '');
+    }
+    return s.trim();
+  }
+
+  function getStartNum() {
+    var n = parseInt(startNumInput.value, 10);
+    return (isNaN(n) || n < 1) ? 1 : n;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        items: items,
+        startNum: getStartNum(),
+        cleanPrefix: cleanPrefixChk.checked,
+        isDark: isDark,
+        isSong: isSong
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (Array.isArray(data.items)) items = data.items;
+      if (data.startNum) startNumInput.value = data.startNum;
+      if (typeof data.cleanPrefix === 'boolean') cleanPrefixChk.checked = data.cleanPrefix;
+      if (data.isDark) applyTheme(true, true);
+      if (data.isSong) applyFont(true, true);
+    } catch (e) {}
+  }
+
+  function buildTagsText() {
+    var start = getStartNum();
+    return items.map(function(txt, idx) {
+      var n = start + idx;
+      return '<kcb' + n + '>' + txt + '</kcb' + n + '>';
+    }).join('\n');
+  }
+
+  function renderOutputsOnly() {
+    var start = getStartNum();
+    var tagsText = buildTagsText();
+
+    if (tagsText) {
+      codeOutput.textContent = tagsText;
+    } else {
+      codeOutput.innerHTML = '<span class="code-placeholder">暂无内容，添加开场白后将自动生成 <span class="inline-tag">&lt;kcb1&gt;...&lt;/kcb1&gt;</span></span>';
+    }
+
+    if (items.length === 0) {
+      previewOutput.innerHTML = '<div class="item-empty">暂无预览便签</div>';
+    } else {
+      previewOutput.innerHTML = items.map(function(txt, idx) {
+        var n = start + idx;
+        var label = '#' + String(n).padStart(2, '0');
+        var bodyHtml = '';
+        if (txt.indexOf('|') !== -1) {
+          var parts = txt.split('|');
+          bodyHtml = '<div class="pv-title">' + escapeHtml(parts[0].trim()) + '</div>'
+                   + '<div class="pv-sub">' + escapeHtml(parts.slice(1).join('|').trim()) + '</div>';
+        } else {
+          bodyHtml = '<div class="pv-text">' + escapeHtml(txt) + '</div>';
+        }
+        return ''
+          + '<div class="pv-card">'
+          + '  <div class="pv-head"><span class="pv-tag">' + label + '</span><span class="pv-arrow">→</span></div>'
+          + '  <div class="pv-stripe"></div>'
+          + '  ' + bodyHtml
+          + '</div>';
+      }).join('');
+    }
+  }
+
+  window.renderAll = function(skipBatchSync) {
+    var start = getStartNum();
+    countBadge.textContent = items.length + ' 条';
+
+    if (items.length === 0) {
+      itemList.innerHTML = '<div class="item-empty">在上方写一句话，点键盘 <b>发送/回车</b> 即可生成 <span class="inline-tag">&lt;kcb1&gt;...&lt;/kcb1&gt;</span><br>支持用 <b>标题 | 简介</b> 写双层便签</div>';
+    } else {
+      itemList.innerHTML = items.map(function(txt, idx) {
+        var n = start + idx;
+        var label = '#' + String(n).padStart(2, '0');
+        return ''
+          + '<div class="item-row">'
+          + '  <span class="item-num">' + label + '</span>'
+          + '  <input type="text" class="item-edit" value="' + escapeHtml(txt) + '" oninput="updateItem(' + idx + ', this.value)">'
+          + '  <div class="item-ops">'
+          + '    <button type="button" class="mini-btn" onclick="moveItem(' + idx + ', -1)" title="上移">↑</button>'
+          + '    <button type="button" class="mini-btn" onclick="moveItem(' + idx + ', 1)" title="下移">↓</button>'
+          + '    <button type="button" class="mini-btn del" onclick="deleteItem(' + idx + ')" title="删除">×</button>'
+          + '  </div>'
+          + '</div>';
+      }).join('');
+    }
+
+    if (!skipBatchSync) {
+      batchInput.value = items.join('\n');
+    }
+
+    renderOutputsOnly();
+    saveState();
+  };
+
+  function addFromSingle() {
+    var raw = singleInput.value;
+    if (!raw || !raw.trim()) return;
+    var lines = raw.split(/\r?\n/).map(cleanLine).filter(Boolean);
+    if (lines.length === 0) return;
+    items = items.concat(lines);
+    singleInput.value = '';
+    renderAll();
+    itemList.scrollTop = itemList.scrollHeight;
+    singleInput.focus();
+  }
+
+  singleForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    addFromSingle();
+  });
+
+  singleInput.addEventListener('compositionstart', function() {
+    isComposing = true;
+  });
+  singleInput.addEventListener('compositionend', function() {
+    isComposing = false;
+  });
+
+  singleInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (isComposing || e.isComposing)) {
+      e.preventDefault();
+    }
+  });
+
+  singleInput.addEventListener('paste', function(e) {
+    var pasted = (e.clipboardData || window.clipboardData).getData('text');
+    if (pasted && /\r?\n/.test(pasted)) {
+      e.preventDefault();
+      var lines = pasted.split(/\r?\n/).map(cleanLine).filter(Boolean);
+      if (lines.length > 0) {
+        items = items.concat(lines);
+        renderAll();
+        itemList.scrollTop = itemList.scrollHeight;
+        showToast('已自动拆分导入 ' + lines.length + ' 条开场白');
+      }
+    }
+  });
+
+  batchInput.addEventListener('input', function() {
+    items = batchInput.value.split(/\r?\n/).map(cleanLine).filter(Boolean);
+    renderAll(true);
+  });
+
+  window.updateItem = function(idx, val) {
+    items[idx] = val;
+    batchInput.value = items.join('\n');
+    renderOutputsOnly();
+    saveState();
+  };
+
+  window.moveItem = function(idx, dir) {
+    var target = idx + dir;
+    if (target < 0 || target >= items.length) return;
+    var tmp = items[idx];
+    items[idx] = items[target];
+    items[target] = tmp;
+    renderAll();
+  };
+
+  window.deleteItem = function(idx) {
+    items.splice(idx, 1);
+    renderAll();
+  };
+
+  window.clearAll = function() {
+    if (items.length === 0) return;
+    items = [];
+    singleInput.value = '';
+    batchInput.value = '';
+    renderAll();
+    showToast('已清空全部条目');
+  };
+
+  window.onOptionChange = function() {
+    if (cleanPrefixChk.checked && items.length > 0) {
+      items = items.map(cleanLine).filter(Boolean);
+    }
+    renderAll();
+  };
+
+  window.switchInputMode = function(mode) {
+    document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+    document.getElementById('tabBatch').classList.toggle('active', mode === 'batch');
+    document.getElementById('panelSingle').classList.toggle('hidden', mode !== 'single');
+    document.getElementById('panelBatch').classList.toggle('hidden', mode !== 'batch');
+    if (mode === 'single') singleInput.focus();
+    else batchInput.focus();
+  };
+
+  window.switchOutputTab = function(tab) {
+    document.getElementById('outTabCode').classList.toggle('active', tab === 'code');
+    document.getElementById('outTabPreview').classList.toggle('active', tab === 'preview');
+    codeOutput.classList.toggle('hidden', tab !== 'code');
+    previewOutput.classList.toggle('hidden', tab !== 'preview');
+  };
+
+  function applyTheme(dark, silent) {
+    isDark = dark;
+    appShell.classList.toggle('dark-mode', isDark);
+    document.documentElement.classList.toggle('dark-page', isDark);
+    document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    if (!silent) saveState();
+  }
+
+  window.toggleTheme = function() {
+    applyTheme(!isDark, false);
+  };
+
+  function applyFont(song, silent) {
+    isSong = song;
+    appShell.classList.toggle('font-song', isSong);
+    document.getElementById('fontBtn').textContent = isSong ? 'Aa 老宋' : 'Aa 漫黑';
+    loadFontAsync(isSong ? 'song' : 'marker');
+    if (!silent) saveState();
+  }
+
+  window.toggleFont = function() {
+    applyFont(!isSong, false);
+  };
+
+  window.copyTags = async function() {
+    var text = buildTagsText();
+    if (!text) {
+      showToast('还没有可复制的标签哦');
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('已复制 ' + items.length + ' 条标签 ✨');
+        return;
+      }
+    } catch (e) {}
+
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('已复制 ' + items.length + ' 条标签 ✨');
+    } catch (err) {
+      showToast('自动复制受限，请长按代码框手动复制');
+    }
+    document.body.removeChild(ta);
+  };
+
+  loadState();
+  renderAll();
+
+  /* 首屏渲染完成后再异步加载当前所需字体，绝不阻塞页面打开 */
+  setTimeout(function() {
+    loadFontAsync(isSong ? 'song' : 'marker');
+  }, 0);
+})();
+</script>
+</body>
+</html>
